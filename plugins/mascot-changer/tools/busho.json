@@ -1,0 +1,165 @@
+{
+ "武将": [
+  {
+   "名前": "YUKIMURA",
+   "表示名": "真田幸村",
+   "旗": "六文銭の旗",
+   "種類": "家紋",
+   "出典": "旗印は未確認"
+  },
+  {
+   "名前": "HIDEYOSHI",
+   "表示名": "豊臣秀吉",
+   "旗": "金の瓢箪",
+   "種類": "馬印",
+   "出典": "https://www.mlit.go.jp/tagengo-db/common/001547319.docx"
+  },
+  {
+   "名前": "NOBUNAGA",
+   "表示名": "織田信長",
+   "旗": "黄色い旗に永楽通宝が3枚",
+   "種類": "旗印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi"
+  },
+  {
+   "名前": "IEYASU",
+   "表示名": "徳川家康",
+   "旗": "金の扇",
+   "種類": "馬印",
+   "出典": "https://www.museum.or.jp/event/83860"
+  },
+  {
+   "名前": "KENSHIN",
+   "表示名": "上杉謙信",
+   "旗": "白地に「毘」",
+   "種類": "旗印",
+   "出典": "https://intojapanwaraku.com/rock/culture-rock/13223/2/"
+  },
+  {
+   "名前": "SHINGEN",
+   "表示名": "武田信玄",
+   "旗": "白地に黒の割菱",
+   "種類": "旗印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi"
+  },
+  {
+   "名前": "UJIYASU",
+   "表示名": "北条氏康",
+   "旗": "三つ鱗",
+   "種類": "家紋",
+   "出典": "旗印は未確認"
+  },
+  {
+   "名前": "KANBEI",
+   "表示名": "黒田官兵衛",
+   "旗": "黒・白・黒",
+   "種類": "旗印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi （孫の黒田忠之の旗。本人の旗かは未確認）"
+  },
+  {
+   "名前": "MITSUHIDE",
+   "表示名": "明智光秀",
+   "旗": "水色に白の桔梗",
+   "種類": "旗印",
+   "出典": "https://serai.jp/hobby/1274990"
+  },
+  {
+   "名前": "KANETSUGU",
+   "表示名": "直江兼続",
+   "旗": "三つ盛り亀甲に花菱",
+   "種類": "家紋",
+   "出典": "https://crd.ndl.go.jp/reference/entry/index.php?id=1000076358&page=ref_view"
+  },
+  {
+   "名前": "MASAMUNE",
+   "表示名": "伊達政宗",
+   "旗": "白地に赤い日の丸",
+   "種類": "旗印",
+   "出典": "https://jmapps.ne.jp/scm/det.html?data_id=3581"
+  },
+  {
+   "名前": "MASAYUKI",
+   "表示名": "真田昌幸",
+   "旗": "黒地に六文銭",
+   "種類": "家紋",
+   "出典": "旗印は未確認。黒地は作者の判断"
+  },
+  {
+   "名前": "TOSHIIE",
+   "表示名": "前田利家",
+   "旗": "梅鉢",
+   "種類": "家紋",
+   "出典": "旗印は未確認"
+  },
+  {
+   "名前": "TADAKATSU",
+   "表示名": "本多忠勝",
+   "旗": "「本」",
+   "種類": "未確認",
+   "出典": "確かな資料は未確認"
+  },
+  {
+   "名前": "NAOMASA",
+   "表示名": "井伊直政",
+   "旗": "赤地に金の井桁",
+   "種類": "旗印",
+   "出典": "https://www.mlit.go.jp/tagengo-db/R1-01543.html （赤地に金の家紋の小旗。井桁は未確認）"
+  },
+  {
+   "名前": "MITSUNARI",
+   "表示名": "石田三成",
+   "旗": "大一大万大吉の紋",
+   "種類": "紋",
+   "出典": "上に大一、左下に大万、右下に大吉。旗印の図集では白い無地"
+  },
+  {
+   "名前": "KIYOMASA",
+   "表示名": "加藤清正",
+   "旗": "蛇の目",
+   "種類": "旗印",
+   "出典": "https://ch.kanagawa-museum.jp/uploads/kpmrr/kpmrr029_2003_furukawa.pdf"
+  },
+  {
+   "名前": "NAGAMASA",
+   "表示名": "黒田長政",
+   "旗": "金の無地",
+   "種類": "馬印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi"
+  },
+  {
+   "名前": "YOSHIHIRO",
+   "表示名": "島津義弘",
+   "旗": "黒白の斜め縞に黒い丸",
+   "種類": "旗印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi"
+  },
+  {
+   "名前": "MOTONARI",
+   "表示名": "毛利元就",
+   "旗": "一文字三星",
+   "種類": "家紋",
+   "出典": "https://www.weblio.jp/content/%E6%AF%9B%E5%88%A9%E6%B0%8F"
+  },
+  {
+   "名前": "MUNESHIGE",
+   "表示名": "立花宗茂",
+   "旗": "上が白地に黒い梅、下が黒",
+   "種類": "旗印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi"
+  },
+  {
+   "名前": "YOSHITSUGU",
+   "表示名": "大谷吉継",
+   "旗": "黒地に白と朱の丸",
+   "種類": "旗印",
+   "出典": "https://commons.wikimedia.org/wiki/Category:Hata-jirushi"
+  },
+  {
+   "名前": "YOSHIMOTO",
+   "表示名": "今川義元",
+   "旗": "赤鳥",
+   "種類": "家紋",
+   "出典": "https://www.benricho.org/kamon/sengokubusho/"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "my-claude-plugins",
+  "description": "takagi-tech が作った Claude Code のプラグイン",
+  "owner": {
+    "name": "takagi-tech"
+  },
+  "plugins": [
+    {
+      "name": "mascot-changer",
+      "source": "./plugins/mascot-changer",
+      "description": "起動画面のマスコットを戦国武将のドット絵に変え、入力欄の右横にも出す"
+    }
+  ]
+}
