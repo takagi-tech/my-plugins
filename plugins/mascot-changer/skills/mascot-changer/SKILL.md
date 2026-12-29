@@ -11,7 +11,7 @@ description: Claude Code の起動画面と入力欄の右横に出るマスコ�
 
 替えるのは設定で行い、ファイルは書き換えない。次のどちらかを使ってもらう。
 
-- `/plugin configure mascot-changer@my-claude-plugins` を打ち、「武将」を選ぶ。
+- `/plugin configure mascot-changer@my-plugins` を打ち、「武将」を選ぶ。
 - `/config` を開き、「武将」の行で選ぶ。
 
 選んだ武将が、起動画面（旗つき）と入力欄の右横（旗なし）の両方に出る。替えた武将は、次に Claude Code を開いたときに出る。選べる名前は `python3 tools/busho.py list` で分かる。

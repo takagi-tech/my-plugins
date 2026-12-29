@@ -1,4 +1,4 @@
-# my-claude-plugins
+# my-plugins
 
 takagi-tech が作った、Claude Code のプラグインを置いているリポジトリです。
 
@@ -18,7 +18,7 @@ side-chat には mascot-changer の中身が全部入っています。入れる
 ターミナルで次のコマンドを実行します。`mascot-changer` の所に、入れたいプラグインの名前を書きます。Claude Code v2.1.292 以降が必要です。
 
 ```
-claude plugin install mascot-changer --marketplace takagi-tech/my-claude-plugins
+claude plugin install mascot-changer --marketplace takagi-tech/my-plugins
 ```
 
 入るのは、名前を書いたプラグインだけです。プラグインごとの使い方は、それぞれのフォルダの README に書いてあります。

@@ -18,7 +18,7 @@ Claude Code の起動画面のマスコットを、戦国武将のドット絵�
 ターミナルで次のコマンドを実行します。Claude Code v2.1.292 以降が必要です。
 
 ```
-claude plugin install mascot-changer --marketplace takagi-tech/my-claude-plugins
+claude plugin install mascot-changer --marketplace takagi-tech/my-plugins
 ```
 
 次に Claude Code を開くと、真田幸村が出ます。
@@ -26,7 +26,7 @@ claude plugin install mascot-changer --marketplace takagi-tech/my-claude-plugins
 武将を選んで入れることもできます。
 
 ```
-claude plugin install mascot-changer --marketplace takagi-tech/my-claude-plugins --config busho=織田信長
+claude plugin install mascot-changer --marketplace takagi-tech/my-plugins --config busho=織田信長
 ```
 
 ## 武将を替える
@@ -34,7 +34,7 @@ claude plugin install mascot-changer --marketplace takagi-tech/my-claude-plugins
 Claude Code の入力欄に次のコマンドを打って、武将を選びます。替えた武将は、次に開いたときに出ます。
 
 ```
-/plugin configure mascot-changer@my-claude-plugins
+/plugin configure mascot-changer@my-plugins
 ```
 
 ## 出る条件
@@ -50,7 +50,7 @@ Claude Code の入力欄に次のコマンドを打って、武将を選びま�
 このリポジトリを手元に写します。
 
 ```
-git clone https://github.com/takagi-tech/my-claude-plugins.git
+git clone https://github.com/takagi-tech/my-plugins.git
 ```
 
 `~/.claude/settings.json` の `env` に、写したフォルダの中の `plugins/mascot-changer` の場所を書きます。
@@ -58,14 +58,14 @@ git clone https://github.com/takagi-tech/my-claude-plugins.git
 ```json
 {
   "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/my-claude-plugins/plugins/mascot-changer"
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/my-plugins/plugins/mascot-changer"
   }
 }
 ```
 
 写した `plugins/mascot-changer` のフォルダで Claude Code を開いて「長宗我部元親を追加して」のように頼むと、中に入っているスキルの手順で Claude が描きます。武将でないマスコットも、同じ手順で足せます。描いたドット絵は毎回同じにはならないので、一覧の画像を見ながら直してください。
 
-GitHub から入れたものと両方あると重なるので、先に `claude plugin uninstall mascot-changer@my-claude-plugins` で外してください。
+GitHub から入れたものと両方あると重なるので、先に `claude plugin uninstall mascot-changer@my-plugins` で外してください。
 
 ## 中身
 
