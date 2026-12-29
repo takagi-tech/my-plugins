@@ -202,8 +202,12 @@ export const register: Register = (on, options) => {
     const width = image?.columns ?? sideArt[0]?.length ?? 0
     // 文字で描いたドット絵は大きさを変えられない。小窓を右に開いている間は、頭から4行ぶんだけを描き、足もとはボタンの後ろに隠す（頭が切れるより良い）。
     const rows = image?.rows ?? (isDocked ? SIDE_ROWS_DOCKED : sideArt.length / 2)
+    // マスコットの幅をもらえないほど画面が狭いときは、ボタンだけを出す（チャット欄を開く手段を残す）。
     if (e.props.maxColumns < width) {
-      return next(e)
+      if (e.props.maxColumns < 8) {
+        return next(e)
+      }
+      return <Box width={8} height={1}><Client key="chat" module="./button.tsx" width={8} height={1} props={{ label: isOpen ? ' 閉じる ' : '  話す  ', color: 'inverseText', background: 'inactive' }} /></Box>
     }
 
     // 幅だけを取り、ドット絵は入力欄の上の線を基準に置く。下端を基準にすると、入力欄の下の行数で高さが変わる。

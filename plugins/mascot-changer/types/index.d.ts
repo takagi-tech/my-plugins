@@ -25,7 +25,7 @@ declare module 'claude-code' {
       effort: Shaped<string>
       /** 直前にコピーのボタンを押した場所（押していなければ空）。 */
       copied: Shaped<string>
-      /** 小窓を出している場所。side は会話の右、above は入力欄の上。 */
+      /** チャット欄を出している場所。side は会話の右、above は会話のすぐ下（入力欄の上）。本人が選ぶ。 */
       seat: Shaped<'side' | 'above'>
       /** 入力欄の上に出しているとき、最新から何行さかのぼって見ているか。 */
       back: Shaped<number>

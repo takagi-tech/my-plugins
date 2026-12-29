@@ -324,16 +324,34 @@ const wrap = (text: string, columns: number) => text.replace(/\*\*|`/g, '').spli
   return [...out, now]
 })
 
-// 広い画面では会話の右に出す。出せない幅のときは、入力欄の上に出す。
-// 下地は transparent にして、Claude Code が小窓に塗る灰色をなくす（本編と同じ背景の色になる）。
+// チャット欄を開く場所は、本人が決める。右（会話の右）か、下（会話のすぐ下、入力欄の上）。
+// 決めた場所は保存して、次に開くときもそこに開く。画面の幅を変えても、こちらからは場所を変えない。
+const PLACE = 'place'
+const placeOf = async ($: Engine) => ((await $.store.get(PLACE).catch(() => undefined)) === 'below' ? 'above' as const : 'side' as const)
+
+// 右に開くときは、下地を transparent にして、Claude Code が塗る灰色をなくす（本編と同じ背景の色になる）。
 const open = async ($: Engine, isAsked = true) => {
-  const got = await $.ui.open({ id: PANE, title: '小窓', ...(isAsked ? { focus: true as const } : {}), columns: 54, backgroundColor: 'transparent' })
-  if (!got.isPlaced) {
-    await $.ui.close({ id: PANE })
+  const where = await placeOf($)
+  if (where === 'side') {
+    const got = await $.ui.open({ id: PANE, title: 'チャット', ...(isAsked ? { focus: true as const } : {}), columns: 54, backgroundColor: 'transparent' })
+    if (!got.isPlaced) {
+      await $.ui.close({ id: PANE })
+      return
+    }
   }
-  await update($, seat, () => (got.isPlaced ? 'side' as const : 'above' as const))
+  await update($, seat, () => where)
   await update($, isChatOpen, () => true)
   await toEnd($)
+}
+
+// 開く場所を、右と下で入れ替える。開いたまま、その場で移す。
+const swap = async ($: Engine) => {
+  const next = (await read($, seat)) === 'side' ? 'below' : 'right'
+  await $.store.set(PLACE, next)
+  if (next === 'below') {
+    await $.ui.close({ id: PANE }).catch(() => {})
+  }
+  await open($)
 }
 
 const close = async ($: Engine) => {
@@ -376,15 +394,16 @@ const partsOf = async ($: Engine, e: any, width: number) => {
     generation += 1
     await ask($, value)
   }
-  // 枠の中のいちばん下の行。左に新規と履歴、右にモデルと送信。
+  // 枠の中のいちばん下の行。左に新規と履歴と開く場所の切り替え、右にモデルと送信。
   // 幅が足りないときは、まず名前を短くし（「＋ 新規」を「＋」に、モデルの名前から effort を外す）、それでも足りなければ2行に分ける。
   // ボタン1つの幅は、名前の幅に [ ] と空白の4文字を足したもの。ボタンの間は1文字あける。
   const room = width - 4
   const sizeOfButtons = (labels: string[]) => labels.reduce((sum, label) => sum + sizeOf(label) + 4, 0) + labels.length - 1
   const sendLabel = isWaiting ? '■ 停止' : '↑'
   const shortModel = titleOf(MODELS.find(row => row[0] === chosen), chosen || 'model')
-  const isFull = sizeOfButtons(['＋ 新規', '履歴']) + 2 + sizeOfButtons([`${modelName} ▾`, sendLabel]) <= room
-  const isOneRow = isFull || sizeOfButtons(['＋', '履歴']) + 2 + sizeOfButtons([`${shortModel} ▾`, sendLabel]) <= room
+  const placeLabel = (await read($, seat)) === 'side' ? '下に開く' : '右に開く'
+  const isFull = sizeOfButtons(['＋ 新規', '履歴', placeLabel]) + 2 + sizeOfButtons([`${modelName} ▾`, sendLabel]) <= room
+  const isOneRow = isFull || sizeOfButtons(['＋', '履歴', placeLabel]) + 2 + sizeOfButtons([`${shortModel} ▾`, sendLabel]) <= room
   const modelLabel = isFull || sizeOfButtons([`${modelName} ▾`, sendLabel]) <= room && !isOneRow ? `${modelName} ▾` : `${shortModel} ▾`
   const newLabel = isFull || !isOneRow ? '＋ 新規' : '＋'
   // いちばん狭い幅では、モデルと送信も1行に入らない。そのときは、モデルと送信を別の行にする。
@@ -393,6 +412,7 @@ const partsOf = async ($: Engine, e: any, width: number) => {
     <Box flexDirection="row" gap={1} flexShrink={0}>
       {plain('new', newLabel, async () => { await saveOnce($); await startNew($) })}
       {plain('list', '履歴', async () => { await saveOnce($); await showList($, true) })}
+      {plain('place', placeLabel, () => swap($))}
     </Box>
   )
   const modelButton = plain('model', modelLabel, async () => { await update($, isPicking, () => true) })
@@ -480,10 +500,6 @@ export const registerChat = (on: On, from: { art: readonly string[]; colors: Rec
     if ((await read($, talks)).some(talk => talk.answer === undefined)) {
       await update($, talks, all => all.map(talk => (talk.answer === undefined ? { ...talk, answer: '返事を受け取る前に中断しました。もう一度送ってください。', isFailed: true } : talk)))
     }
-    // 入力欄の上に出したままになっていたら、右に出し直す（狭い画面ではそのまま）。
-    if ((await read($, isChatOpen)) && (await read($, seat)) === 'above') {
-      await open($, false).catch(() => {})
-    }
     return result
   })
 
@@ -517,30 +533,19 @@ export const registerChat = (on: On, from: { art: readonly string[]; colors: Rec
     return result
   })
 
-  // 右の矢印で開く：本編の入力欄で、カーソルが文の終わりにあるとき（そこでは右の矢印は何もしない）。
-  on('ui.key', { component: 'Prompt', key: 'right' }, async ($, e, next) => {
-    if (e.ctrl || e.shift || e.meta || e.action || (await read($, isChatOpen))) {
-      return next(e)
-    }
-    const { text, cursor } = await $.prompt.read()
-    if (cursor < text.length) {
-      return next(e)
-    }
-    await open($)
-    return {}
-  })
-  // 左の矢印で閉じる：小窓の入力欄に何も打っていないとき。
-  on('ui.key', { component: 'Pane', requestId: PANE, key: 'left' }, async ($, e, next) => {
-    if (e.ctrl || e.shift || e.meta || typed) {
-      return next(e)
-    }
-    await close($)
-    return {}
-  })
-
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Markdown } = $.ui.resolve(e)
     // 小窓の中に面は塗らない（上の行・下の行・左端は本体が描くので、上から面を塗ると縁に下地が残る）。
+    // 「右に開く」のまま画面が狭い（110文字未満）と、Claude Code が入力欄の上へ移す。そこにはチャットを描かず、
+    // 右に開けないことと、下に開くボタンだけを出す。こちらから勝手に下へは移さない。
+    if ((e.props as any).placement === 'inline') {
+      return (
+        <Box flexDirection="row" gap={1}>
+          <Text dimColor>右に開く幅がありません。画面を広げると、右に開きます。</Text>
+          <Button key="below" plain onPress={() => void swap($)}><Text color="suggestion">[ 下に開く ]</Text></Button>
+        </Box>
+      )
+    }
     const width = e.props.bodyColumns - 1
     const rows = (e.props as any).scroll?.bodyRows ?? Math.max(6, (e.viewport?.rows ?? 30) - 7)
     const { list, now, isList, picking, models, header, field, history, tone } = await partsOf($, e, width)
@@ -610,23 +615,19 @@ export const registerChat = (on: On, from: { art: readonly string[]; colors: Rec
     }
     const { Box, Text, Button } = $.ui.resolve(e)
     const width = e.props.bodyColumns
-    if ((e.viewport?.columns ?? 0) >= 110) {
-      return (
-        <Box flexDirection="row" gap={2} width={width}>
-          <Text>小窓は、画面の右側に出します。</Text>
-          <Button key="dock" label="右側に開く" onPress={() => void open($)} />
-          <Button key="close" label="閉じる" onPress={() => void close($)} />
-        </Box>
-      )
-    }
-    const { list, now, isList, picking, models, header, field, history, button } = await partsOf($, e, width)
+    const { list, now, isList, picking, models, header, field, history, button, tone } = await partsOf($, e, width)
+    const writing = await read($, draft)
     // 見出しと入力欄が流れないように、やり取りは残りの行に収まる分だけ出す。
     const room = Math.max(3, e.props.maxRows - (isList ? 2 : 6) - (now.note ? 1 : 0))
-    const lines = list.flatMap(talk => [
-      ...wrap(`あなた › ${talk.question}`, width - 1).map(text => ({ text, kind: 'question' })),
-      ...wrap(talk.answer ?? '考えています…', width - 1).map(text => ({ text, kind: talk.answer === undefined || talk.isFailed ? 'dim' : 'answer' })),
-      { text: '', kind: 'answer' },
-    ]).slice(0, -1)
+    // 右に開いたときと同じ見せ方：発言は ❯ と帯、答えは左に ●。
+    const lines = list.flatMap(talk => {
+      const answer = talk.answer ?? (writing.id === talk.id && writing.text ? writing.text : '✻ 考えています…')
+      return [
+        ...wrap(talk.question, width - 3).map((text, at) => ({ text: `${at === 0 ? '❯ ' : '  '}${text}`, kind: 'question' })),
+        ...wrap(answer, width - 3).map((text, at) => ({ text, kind: talk.answer === undefined || talk.isFailed ? 'dim' : 'answer', mark: at === 0 })),
+        { text: '', kind: 'blank' },
+      ]
+    }).slice(0, -1)
     const most = Math.max(0, lines.length - room)
     const up = Math.min(await read($, back), most)
     const shown = lines.slice(Math.max(0, lines.length - room - up), lines.length - up)
@@ -637,7 +638,10 @@ export const registerChat = (on: On, from: { art: readonly string[]; colors: Rec
         {picking ? models : null}
         {isList ? history(room) : null}
         {!isList && !picking && list.length === 0 ? <Text dimColor>{EMPTY}</Text> : null}
-        {isList || picking ? null : shown.map(line => <Text bold={line.kind === 'question'} dimColor={line.kind === 'dim'} color={line.kind === 'question' ? 'suggestion' : undefined}>{line.text || ' '}</Text>)}
+        {isList || picking ? null : shown.map(line => line.kind === 'question'
+          ? <Box width={width} backgroundColor={tone.soft}><Text backgroundColor={tone.soft}>{line.text}</Text></Box>
+          : line.kind === 'blank' ? <Text> </Text>
+          : <Box flexDirection="row"><Text color={tone.accent}>{(line as any).mark ? '● ' : '  '}</Text><Text dimColor={line.kind === 'dim'}>{line.text || ' '}</Text></Box>)}
         {now.note ? <Text color="warning">{now.note}</Text> : null}
         {isList || picking ? null : field}
         <Box flexDirection="row" gap={1}>
