@@ -1,8 +1,6 @@
-import { atom, read } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import * as arts from './arts'
-import { registerChat } from './chat'
 
 // 設定で選ぶ名前と、arts.ts のドット絵の対応
 export const BUSHO: Record<string, readonly string[]> = {
@@ -41,9 +39,6 @@ const SIDE_SCALE = 0.72
 const SIDE_COLUMNS = 70
 // 右横のマスコットの行数の上限。下にボタンの1行を足しても、入力欄の下の2行に収まるようにする。
 const SIDE_ROWS = 5
-// 小窓を右に開いている間の、行数の上限。小窓は入力欄の上の線のすぐ上まで届き、そこに出た行は切られる。
-// 線から下は5行（線・入力欄・線・下の2行）なので、4行にして1行下げ、ボタンの1行と合わせて収める。
-const SIDE_ROWS_DOCKED = 4
 
 export const COLORS: Record<string, `#${string}`> = {
   G: '#d9a21b', // 角と飾り
@@ -140,10 +135,6 @@ const paint = (art: readonly string[], cell: { width: number; height: number }, 
 }
 let painted: { key: string; image: ReturnType<typeof paint> } | undefined
 
-// 小窓が開いているか。chat.tsx が書き、ここでは読むだけ（読む元は、使うファイルの中に書く決まり）。
-const isChatOpen = atom({ plugin: 'mascot-changer', key: 'isChatOpen' } as const, false, { shape: 'open-1' })
-const seat = atom({ plugin: 'mascot-changer', key: 'seat' } as const, 'above', { shape: 'seat-1' })
-
 export const register: Register = (on, options) => {
   const name = BUSHO[String(options.busho)] ? String(options.busho) : DEFAULT_BUSHO
   const full = BUSHO[name]!
@@ -180,50 +171,34 @@ export const register: Register = (on, options) => {
       return next(e)
     }
 
-    const { Box, Text, Image, Client } = $.ui.resolve(e)
+    const { Box, Text, Image } = $.ui.resolve(e)
     const { value: cell } = await $.state.get({ plugin: 'engine', key: 'cellPixels' } as const)
     // 画像を出せるのは Ghostty と、Ghostty を元にした cmux。再開した会話では TERM_PROGRAM が空のことがあるので、
     // Ghostty と cmux が入れる別の環境変数（GHOSTTY_RESOURCES_DIR、CMUX_BUNDLE_ID）でも見分ける。
     // $.env.get の名前は、その場に文字で書く決まり（変数では渡せない）。
     const isGhostty = async () => (await $.env.get('TERM_PROGRAM')) === 'ghostty' || Boolean(await $.env.get('GHOSTTY_RESOURCES_DIR')) || Boolean(await $.env.get('CMUX_BUNDLE_ID'))
     const canShowImage = cell && (await isGhostty()) && !(await $.env.get('TMUX'))
-    const isOpen = await read($, isChatOpen)
-    const place = await read($, seat)
-    const isAbove = isOpen && place === 'above'
-    const isDocked = isOpen && place === 'side'
     if (canShowImage) {
-      const maxRows = isDocked ? SIDE_ROWS_DOCKED : SIDE_ROWS
-      const key = `${name}x${cell.width}x${cell.height}x${maxRows}`
+      const key = `${name}x${cell.width}x${cell.height}`
       if (painted?.key !== key) {
-        painted = { key, image: paint(sideArt, cell, maxRows) }
+        painted = { key, image: paint(sideArt, cell, SIDE_ROWS) }
       }
     }
     const image = canShowImage ? painted?.image : undefined
     const width = image?.columns ?? sideArt[0]?.length ?? 0
-    // 文字で描いたドット絵は大きさを変えられない。小窓を右に開いている間は、頭から4行ぶんだけを描き、足もとはボタンの後ろに隠す（頭が切れるより良い）。
-    const rows = image?.rows ?? (isDocked ? SIDE_ROWS_DOCKED : sideArt.length / 2)
-    // マスコットの幅をもらえないほど画面が狭いときは、ボタンだけを出す（チャット欄を開く手段を残す）。
+    const rows = image?.rows ?? sideArt.length / 2
     if (e.props.maxColumns < width) {
-      if (e.props.maxColumns < 8) {
-        return next(e)
-      }
-      return <Box width={8} height={1}><Client key="chat" module="./button.tsx" width={8} height={1} props={{ label: isOpen ? ' 閉じる ' : '  話す  ', color: 'inverseText', background: 'inactive' }} /></Box>
+      return next(e)
     }
 
     // 幅だけを取り、ドット絵は入力欄の上の線を基準に置く。下端を基準にすると、入力欄の下の行数で高さが変わる。
-    // ボタンは、いつもドット絵のすぐ下に置く。文字のドット絵は画像より1行高いので、その分だけドット絵を上に出す。
-    // -rows（下にボタンがあるときは -rows - 1）は、ドット絵の上端を線の1行上に置く値。6行のドット絵は、入力欄の下に2行以上ないと足もとが切れる。
-    // 小窓が開いている間は、入力欄の上に小窓が入るので、画面の下端を基準にする。
-    const button = <Box width={width} height={1} justifyContent="center"><Client key="chat" module="./button.tsx" width={8} height={1} props={{ label: isOpen ? ' 閉じる ' : '  話す  ', color: 'inverseText', background: 'inactive' }} /></Box>
+    // 画像は線から下の5行にちょうど入る。文字のドット絵は画像より1行高いので、その分だけ線の上に出る。
     return (
       <Box width={width} height={1}>
-        <Box position="absolute" {...(isAbove ? { bottom: 0 } : { anchor: 'above' as const, bottom: isDocked ? -rows - 2 : image ? -rows - 1 : -rows })} left={0} width={width} flexDirection="column">
-          {image ? <Image source={image.source} columns={image.columns} rows={image.rows} alt={name} /> : draw(Text, isDocked ? sideArt.slice(0, SIDE_ROWS_DOCKED * 2) : sideArt)}
-          {button}
+        <Box position="absolute" anchor="above" bottom={image ? -rows - 1 : -rows} left={0} width={width} flexDirection="column">
+          {image ? <Image source={image.source} columns={image.columns} rows={image.rows} alt={name} /> : draw(Text, sideArt)}
         </Box>
       </Box>
     )
   })
-
-  registerChat(on, { art: sideArt, colors: COLORS })
 }

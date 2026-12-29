@@ -6,9 +6,14 @@
   },
   "plugins": [
     {
+      "name": "side-chat",
+      "source": "./plugins/side-chat",
+      "description": "マスコットの下の「話す」で、本編に足さずに話せるチャット欄を開く。起動画面と入力欄の右横のマスコットも入っている"
+    },
+    {
       "name": "mascot-changer",
       "source": "./plugins/mascot-changer",
-      "description": "起動画面のマスコットを戦国武将のドット絵に変え、入力欄の右横にも出す"
+      "description": "起動画面のマスコットを戦国武将のドット絵に変え、入力欄の右横にも出す。チャット欄つきの版は side-chat"
     }
   ]
 }

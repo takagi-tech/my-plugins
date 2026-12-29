@@ -44,7 +44,7 @@ const beside = {
   props: { maxColumns: 40, floatRows: 20, floatColumns: 100, isWorking: false, view: 'main' } as any,
 } as const
 
-test('入力欄の右横に、マスコットと「話す」のボタンが出る', async $ => {
+test('入力欄の右横に、マスコットが出る', async $ => {
   const ui = await $.ui.mount(beside)
   expect(await ui.find({ type: 'Text', text: /▀/ })).toBeDefined()
   await ui.unmount()

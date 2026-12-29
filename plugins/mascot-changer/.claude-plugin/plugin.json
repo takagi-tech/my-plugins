@@ -1,12 +1,11 @@
 {
   "name": "mascot-changer",
   "version": "1.0.0",
-  "description": "Claude Code の起動画面のマスコットを戦国武将のドット絵に変え、入力欄の右横にも出す。マスコットの下の「話す」で、本編に足さずに話せるチャット欄を開く",
+  "description": "Claude Code の起動画面のマスコットを戦国武将のドット絵に変え、入力欄の右横にも出す。チャット欄つきの版は side-chat",
   "author": {
     "name": "takagi-tech"
   },
   "license": "MIT",
-  "types": "./types/index.d.ts",
   "userConfig": {
     "busho": {
       "type": "string",

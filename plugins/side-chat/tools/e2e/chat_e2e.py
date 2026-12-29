@@ -107,7 +107,7 @@ class Screen:
     def refused(self):
         try: lines = open(self.log, errors='replace').read().split('\n')
         except OSError: return []
-        return [l[:200] for l in lines if re.search(r'hook skipped|refuses|mascot-changer.*hook failed', l)]
+        return [l[:200] for l in lines if re.search(r'hook skipped|refuses|side-chat.*hook failed', l)]
     def close(self):
         if os.environ.get('KEEP'): open(os.path.join(ROOT, self.name, 'last-screen.txt'), 'w').write(self.text())
         self.tm('kill-server')

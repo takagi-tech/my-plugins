@@ -8,7 +8,10 @@ takagi-tech が作った、Claude Code のプラグインを置いているリ�
 
 | 名前 | できること |
 | --- | --- |
-| [mascot-changer](plugins/mascot-changer) | 起動画面のマスコットを戦国武将のドット絵に変えて、入力欄の右横にも出す。マスコットの下の「話す」で、本編に足さずに話せるチャット欄が開く |
+| [side-chat](plugins/side-chat) | マスコットの下の「話す」で、本編に足さずに話せるチャット欄が開く。起動画面と入力欄の右横のマスコット（戦国武将のドット絵）も入っている |
+| [mascot-changer](plugins/mascot-changer) | 起動画面のマスコットを戦国武将のドット絵に変えて、入力欄の右横にも出す。side-chat からチャット欄を除いたもの |
+
+side-chat には mascot-changer の中身が全部入っています。入れるのは、どちらか片方です。
 
 ## 入れ方
 

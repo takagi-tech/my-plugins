@@ -5,16 +5,16 @@ import type { SideChat, SideRow, SideTalk, SideView } from '../types'
 import { toneOf } from './tone'
 import type { Tone } from './tone'
 
-// 右横のボタンで開け閉めする小窓。今の会話の内容を分かったまま、会話の本編には何も足さずに話せる。
-// 小窓には専用の入力欄があり、いつもの入力欄は本編のまま使える。
-const talks = atom({ plugin: 'mascot-changer', key: 'talks' } as const, [], { shape: 'talks-1' })
-const isChatOpen = atom({ plugin: 'mascot-changer', key: 'isChatOpen' } as const, false, { shape: 'open-1' })
-const seat = atom({ plugin: 'mascot-changer', key: 'seat' } as const, 'above', { shape: 'seat-1' })
-const back = atom({ plugin: 'mascot-changer', key: 'back' } as const, 0, { shape: 'back-1' })
-const copied = atom({ plugin: 'mascot-changer', key: 'copied' } as const, '', { shape: 'copied-1' })
-const model = atom({ plugin: 'mascot-changer', key: 'model' } as const, '', { shape: 'model-1' })
-const isPicking = atom({ plugin: 'mascot-changer', key: 'isPicking' } as const, false, { shape: 'picking-1' })
-// 小窓で選べるモデル。空は本編と同じ。名前は --model に渡せる別名。
+// 右横のボタンで開け閉めするチャット欄。今の会話の内容を分かったまま、会話の本編には何も足さずに話せる。
+// チャット欄には専用の入力欄があり、いつもの入力欄は本編のまま使える。
+const talks = atom({ plugin: 'side-chat', key: 'talks' } as const, [], { shape: 'talks-1' })
+const isChatOpen = atom({ plugin: 'side-chat', key: 'isChatOpen' } as const, false, { shape: 'open-1' })
+const seat = atom({ plugin: 'side-chat', key: 'seat' } as const, 'above', { shape: 'seat-1' })
+const back = atom({ plugin: 'side-chat', key: 'back' } as const, 0, { shape: 'back-1' })
+const copied = atom({ plugin: 'side-chat', key: 'copied' } as const, '', { shape: 'copied-1' })
+const model = atom({ plugin: 'side-chat', key: 'model' } as const, '', { shape: 'model-1' })
+const isPicking = atom({ plugin: 'side-chat', key: 'isPicking' } as const, false, { shape: 'picking-1' })
+// チャット欄で選べるモデル。空は本編と同じ。名前は --model に渡せる別名。
 // /model の画面と同じ並び・同じ名前にする。版の数字と説明は、2026-12-27 に /model の画面（v2.1.358）から写したもの。
 // 版が上がったら、/model の画面を見て、ここを書き換える（プラグインからは版の数字を読めない）。
 const MODELS = [
@@ -25,14 +25,14 @@ const MODELS = [
   ['haiku', 'Haiku', 'Haiku 5.5 · Fastest for quick answers'],
 ] as const
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
-const effort = atom({ plugin: 'mascot-changer', key: 'effort' } as const, '', { shape: 'effort-1' })
+const effort = atom({ plugin: 'side-chat', key: 'effort' } as const, '', { shape: 'effort-1' })
 
 // 本編のモデルの名前（claude-fable-5-2 など）から、/model の行を探す。
 const rowOf = (name: string) => MODELS.find(row => row[0] !== 'default' && name.toLowerCase().includes(row[0]))
 // 「Fable 5.2」のような、版つきの名前。
 const titleOf = (row: (typeof MODELS)[number] | undefined, fallback: string) => row ? (row[2].includes(' · ') ? row[2].split(' · ')[0] : row[1]) : fallback
 
-const draft = atom({ plugin: 'mascot-changer', key: 'draft' } as const, { id: '', text: '' }, { shape: 'draft-1' })
+const draft = atom({ plugin: 'side-chat', key: 'draft' } as const, { id: '', text: '' }, { shape: 'draft-1' })
 const PANE = 'side-chat'
 
 // 答えを、文章の部分とコードの部分に分ける。コードの部分には、コピーのボタンを付ける。
@@ -72,25 +72,25 @@ const toneNow = async ($: Engine): Promise<Tone> => {
   return toneOf(source.art, source.colors, cached.isDark)
 }
 // 今の話の、履歴での id。空は、まだ履歴に残していない話。
-const chatId = atom({ plugin: 'mascot-changer', key: 'chatId' } as const, '', { shape: 'id-1' })
+const chatId = atom({ plugin: 'side-chat', key: 'chatId' } as const, '', { shape: 'id-1' })
 const TALK: SideView = { kind: 'talk', isAll: false, rows: [], deleting: '', note: '' }
-const view = atom({ plugin: 'mascot-changer', key: 'view' } as const, TALK, { shape: 'view-1' })
+const view = atom({ plugin: 'side-chat', key: 'view' } as const, TALK, { shape: 'view-1' })
 
 // 履歴は $.store に、話ごとに1つのキーで残す。Claude Code を終了しても消えず、ほかの画面とも共通。
 const KEY = 'chat:'
 
-// 本編のあとに付けて送る文。1回ごとに独立しているので、小窓のこれまでのやり取りも毎回入れる。
+// 本編のあとに付けて送る文。1回ごとに独立しているので、チャット欄のこれまでのやり取りも毎回入れる。
 const promptOf = (past: readonly SideTalk[], question: string) => [
-  'ここからは、本編とは別の小窓での雑談や質問です。本編の作業は進めず、小窓の質問だけに答えてください。',
+  'ここからは、本編とは別のチャット欄での雑談や質問です。本編の作業は進めず、チャット欄の質問だけに答えてください。',
   '本編の内容は背景として知っていて構いません。質問が本編と関係なければ、無理に結び付けないでください。',
-  '小窓のこれまでのやり取りには、別の画面で、別の本編をもとに話したものが混ざっていることがあります。',
+  'チャット欄のこれまでのやり取りには、別の画面で、別の本編をもとに話したものが混ざっていることがあります。',
   'ツールは使えません。確かめられないことは、そう伝えてください。質問と同じ言語で、短く分かりやすく答えてください。',
-  ...past.filter(talk => talk.answer && !talk.isFailed).flatMap(talk => [`<小窓の質問>${talk.question}</小窓の質問>`, `<小窓の答え>${talk.answer}</小窓の答え>`]),
+  ...past.filter(talk => talk.answer && !talk.isFailed).flatMap(talk => [`<チャット欄の質問>${talk.question}</チャット欄の質問>`, `<チャット欄の答え>${talk.answer}</チャット欄の答え>`]),
   `<今の質問>${question}</今の質問>`,
 ].join('\n')
 
 // いちばん新しいやり取りが見えるようにする。
-// 小窓の表示がいちばん下にあるか。上に戻して読んでいる間は false で、その間は答えが届いても下へ送らない。
+// チャット欄の表示がいちばん下にあるか。上に戻して読んでいる間は false で、その間は答えが届いても下へ送らない。
 let isAtEnd = true
 const follow = ($: Engine) => { if (isAtEnd) void toEnd($) }
 
@@ -180,7 +180,7 @@ const stop = () => stopper?.abort()
 // 本編の会話を付けて聞き、届いた分から draft に入れて、少しずつ見せる。
 // 本編の会話を付けて聞けないときの印。Claude Code を起動した直後や、会話を再開した直後は、
 // 本編でまだ1回もやり取りしていないので、付ける元がない（model.stream: nothing to read）。
-const NO_MAIN = '\n\n（本編の会話は、まだ読めていません。本編で一度やり取りすると、小窓でも本編の内容を分かったうえで答えます）'
+const NO_MAIN = '\n\n（本編の会話は、まだ読めていません。本編で一度やり取りすると、チャット欄でも本編の内容を分かったうえで答えます）'
 
 const answerOf = async ($: Engine, past: readonly SideTalk[], talk: SideTalk): Promise<Pick<SideTalk, 'answer' | 'isFailed'>> => {
   // 選んだモデルが本編と同じなら、モデルを指定しない（本編のキャッシュを使える）。
@@ -230,7 +230,7 @@ const answerOf = async ($: Engine, past: readonly SideTalk[], talk: SideTalk): P
   }
 }
 
-// 小窓の入力欄から送られた質問を、本編に足さずに聞く。返事を待つ間に送られた分は、順番に答える。
+// チャット欄の入力欄から送られた質問を、本編に足さずに聞く。返事を待つ間に送られた分は、順番に答える。
 // 入力欄に打ってある文と、入力欄の番号。送信のボタンで送ったら番号を変えて、空の入力欄に描き直す。
 let typed = ''
 let generation = 0
@@ -472,7 +472,7 @@ const partsOf = async ($: Engine, e: any, width: number) => {
   const pick = (name: string) => async () => { await update($, model, () => name); await update($, isPicking, () => false); await toEnd($) }
   const models = (
     <Box flexDirection="column">
-      <Text dimColor>小窓で使うモデルを選びます。本編のモデルは変わりません。</Text>
+      <Text dimColor>チャット欄で使うモデルを選びます。本編のモデルは変わりません。</Text>
       {MODELS.map(([name, label, about], index) => (
         <Box key={`model:${name}`} flexDirection="row" gap={1}>
           <Text color={tone.accent}>{chosen === name ? '❯' : ' '}</Text>
@@ -490,7 +490,7 @@ const partsOf = async ($: Engine, e: any, width: number) => {
   )
   return { list, now, isList, picking, models, header, field, history, button, tone }
 }
-const EMPTY = '今の会話を分かったまま、別の話ができます。ここでの話は、本編には渡らず、小窓の履歴に残ります。'
+const EMPTY = '今の会話を分かったまま、別の話ができます。ここでの話は、本編には渡らず、チャット欄の履歴に残ります。'
 
 export const registerChat = (on: On, from: { art: readonly string[]; colors: Record<string, string> }) => {
   source = from
@@ -517,12 +517,12 @@ export const registerChat = (on: On, from: { art: readonly string[]; colors: Rec
   on('ui.close', async ($, e, next) => {
     if (e.id === PANE && e.origin.kind === 'person' && (await read($, seat)) === 'side') {
       $.clock.after(30, () => { void close($) })
-      return { deny: '小窓を閉じます' }
+      return { deny: 'チャット欄を閉じます' }
     }
     return next(e)
   })
 
-  // 使っている人が小窓を動かしたら、いちばん下にいるかを覚える。
+  // 使っている人がチャット欄を動かしたら、いちばん下にいるかを覚える。
   on('ui.scroll', { requestId: PANE }, async ($, e, next) => {
     const was = isAtEnd
     isAtEnd = e.offset >= e.contentRows - e.bodyRows
@@ -535,7 +535,7 @@ export const registerChat = (on: On, from: { art: readonly string[]; colors: Rec
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Markdown } = $.ui.resolve(e)
-    // 小窓の中に面は塗らない（上の行・下の行・左端は本体が描くので、上から面を塗ると縁に下地が残る）。
+    // チャット欄の中に面は塗らない（上の行・下の行・左端は本体が描くので、上から面を塗ると縁に下地が残る）。
     // 「右に開く」のまま画面が狭い（110文字未満）と、Claude Code が入力欄の上へ移す。そこにはチャットを描かず、
     // 右に開けないことと、下に開くボタンだけを出す。こちらから勝手に下へは移さない。
     if ((e.props as any).placement === 'inline') {

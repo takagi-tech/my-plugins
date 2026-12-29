@@ -1,4 +1,4 @@
-/** 小窓の1つのやり取り。answer が無い間は、返事を待っている。 */
+/** チャット欄の1つのやり取り。answer が無い間は、返事を待っている。 */
 export type SideTalk = { id: string; question: string; answer?: string; isFailed?: boolean }
 
 /** 履歴に残す、ひとまとまりの話。sessions は、この話をした画面（セッション）の id。 */
@@ -7,21 +7,21 @@ export type SideChat = { id: string; sessions: string[]; updatedAt: number; talk
 /** 履歴の一覧の1行。 */
 export type SideRow = { id: string; title: string; updatedAt: number; isHere: boolean }
 
-/** 小窓に出しているもの。list は履歴の一覧。 */
+/** チャット欄に出しているもの。list は履歴の一覧。 */
 export type SideView = { kind: 'talk' | 'list'; isAll: boolean; rows: SideRow[]; deleting: string; note: string }
 
 declare module 'claude-code' {
   interface PluginState {
-    'mascot-changer': {
+    'side-chat': {
       talks: Shaped<SideTalk[]>
       isChatOpen: Shaped<boolean>
       /** 書いている途中の答え。id は、その質問の id。 */
       draft: Shaped<{ id: string; text: string }>
-      /** 小窓で使うモデル。空のときは本編と同じ。 */
+      /** チャット欄で使うモデル。空のときは本編と同じ。 */
       model: Shaped<string>
       /** モデル選択の画面を出しているか。 */
       isPicking: Shaped<boolean>
-      /** 小窓で使う effort。空のときは本編と同じ。 */
+      /** チャット欄で使う effort。空のときは本編と同じ。 */
       effort: Shaped<string>
       /** 直前にコピーのボタンを押した場所（押していなければ空）。 */
       copied: Shaped<string>
