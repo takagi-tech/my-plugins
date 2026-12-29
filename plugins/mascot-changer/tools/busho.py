@@ -58,8 +58,12 @@ def draw():
 def preview(arts, cols, book, out):
     from PIL import Image, ImageDraw, ImageFont
     def font(s):
-        p = '/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc'
-        return ImageFont.truetype(p, s) if os.path.exists(p) else ImageFont.load_default(s)
+        # 公開する画像なので、文字は SIL Open Font License のフォントで描く（BIZ UDゴシック、なければ Noto Sans JP）
+        import glob
+        found = [(p, 1) for p in sorted(glob.glob('/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/BIZ_UDGothic.ttc'))]
+        for pat in ('~/Library/Fonts/NotoSansJP*', '/Library/Fonts/NotoSansJP*', '/usr/share/fonts/**/NotoSansCJK*'):
+            found += [(p, 0) for p in sorted(glob.glob(os.path.expanduser(pat), recursive=True))]
+        return ImageFont.truetype(found[0][0], s, index=found[0][1]) if found else ImageFont.load_default(s)
     k, C, L = 10, 4, 50; W = 46 * k
     rows = lambda g: [g[i:i + C] for i in range(0, len(g), C)]
     high = lambda r: (max(len(arts[x['名前']]) for x in r) + 3) * k + L
