@@ -45,38 +45,6 @@ Claude Code の入力欄に次のコマンドを打って、武将を選びま�
 | 入力欄の右横のマスコット | 全画面表示（設定の `tui` が `fullscreen`）で、画面の幅が70文字以上のとき |
 | 右横のマスコットが画像で小さく出る | Ghostty と、Ghostty ベースの cmux（確かめたのは cmux だけです）。tmux の中では、文字で描いたドット絵になります |
 
-## マスコットを増やす
-
-このリポジトリを手元に写します。
-
-```
-git clone https://github.com/takagi-tech/my-plugins.git
-```
-
-`~/.claude/settings.json` の `env` に、写したフォルダの中の `plugins/mascot-changer` の場所を書きます。
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/my-plugins/plugins/mascot-changer"
-  }
-}
-```
-
-写した `plugins/mascot-changer` のフォルダで Claude Code を開いて「長宗我部元親を追加して」のように頼むと、中に入っているスキルの手順で Claude が描きます。武将でないマスコットも、同じ手順で足せます。描いたドット絵は毎回同じにはならないので、一覧の画像を見ながら直してください。
-
-GitHub から入れたものと両方あると重なるので、先に `claude plugin uninstall mascot-changer@my-plugins` で外してください。
-
-## 中身
-
-| 場所 | 内容 |
-| --- | --- |
-| `hooks/register.tsx` | 起動画面と、入力欄の右横を描くフック |
-| `hooks/arts.ts` | 23人のドット絵。1文字が1ドット |
-| `skills/mascot-changer/SKILL.md` | マスコットを増やすとき、直すときに Claude が読む手順 |
-| `tools/busho.py` | 一覧、見本の画像、確認の道具 |
-| `tools/busho.json` | 名簿。旗の種類と出典 |
-
 ## 知っておいてほしいこと
 
 - プラグインのフックは、使う人の権限で動くプログラムです。入れる前に `hooks/` のコードで確かめられます。このプラグインがしているのは、次のことです。
